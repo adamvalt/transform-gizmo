@@ -110,6 +110,9 @@ pub struct GizmoOptions {
     pub snap_distance: f32,
     /// Scale increment for snapping scalings.
     pub snap_scale: f32,
+    /// Makes every scale handle scale all three axes alike, keeping the
+    /// target's proportions.
+    pub uniform_scale: bool,
     /// If `true`, all [`GizmoTarget`]s are transformed
     /// using a single gizmo. If `false`, each target
     /// has its own gizmo.
@@ -137,6 +140,7 @@ impl Default for GizmoOptions {
             snap_angle: DEFAULT_SNAP_ANGLE,
             snap_distance: DEFAULT_SNAP_DISTANCE,
             snap_scale: DEFAULT_SNAP_SCALE,
+            uniform_scale: false,
             group_targets: true,
             mode_override: None,
             hotkeys: None,
@@ -467,6 +471,7 @@ fn update_gizmos(
         snap_angle,
         snap_distance,
         snap_scale,
+        uniform_scale: gizmo_options.uniform_scale,
         pixels_per_point: scale_factor,
     };
 

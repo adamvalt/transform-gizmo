@@ -75,6 +75,7 @@ impl SubGizmoKind for Scale {
         delta = delta.max(1e-4) - 1.0;
 
         let direction = match (subgizmo.transform_kind, subgizmo.direction) {
+            _ if subgizmo.config.uniform_scale => DVec3::ONE,
             (TransformKind::Axis, _) => gizmo_local_normal(&subgizmo.config, subgizmo.direction),
             (TransformKind::Plane, GizmoDirection::View) => DVec3::ONE,
             (TransformKind::Plane, _) => (plane_bitangent(subgizmo.direction)
