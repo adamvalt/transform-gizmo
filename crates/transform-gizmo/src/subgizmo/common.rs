@@ -125,7 +125,7 @@ pub(crate) fn pick_plane(
     ray: Ray,
     direction: GizmoDirection,
 ) -> PickResult {
-    let origin = plane_global_origin(config, direction);
+    let origin = plane_global_origin(config);
 
     let normal = gizmo_local_normal(config, direction);
 
@@ -258,17 +258,16 @@ pub(crate) fn draw_plane(
     let scale = plane_size(config) * 0.5;
     let a = plane_bitangent(direction) * scale;
     let b = plane_tangent(direction) * scale;
-    let origin = plane_local_origin(config, direction);
 
     let mut draw_data = GizmoDrawData::default();
     draw_data = draw_data.add(
         shape_builder
             .polygon(
                 &[
-                    origin - b - a,
-                    origin + b - a,
-                    origin + b + a,
-                    origin - b + a,
+                    -b - a,
+                    b - a,
+                    b + a,
+                    -b + a,
                 ],
                 color,
                 (0.0, Color32::TRANSPARENT),
@@ -344,19 +343,11 @@ pub(crate) fn plane_size(config: &PreparedGizmoConfig) -> f64 {
         as f64
 }
 
-pub(crate) fn plane_local_origin(config: &PreparedGizmoConfig, direction: GizmoDirection) -> DVec3 {
-    let offset = config.scale_factor * config.visuals.gizmo_size * 0.5;
-
-    let a = plane_bitangent(direction);
-    let b = plane_tangent(direction);
-    (a + b) * offset as f64
-}
-
-pub(crate) fn plane_global_origin(
-    config: &PreparedGizmoConfig,
-    direction: GizmoDirection,
-) -> DVec3 {
-    plane_local_origin(config, direction) + config.translation
+/// Melt3D: the plane handle sits on the gizmo's origin, not in the corner
+/// between its two arrows, so the square to drag is the middle of the gizmo.
+/// It fits inside the gap the arrows leave there (`inner_circle_radius`).
+pub(crate) fn plane_global_origin(config: &PreparedGizmoConfig) -> DVec3 {
+    config.translation
 }
 
 pub(crate) fn plane_visibility(config: &PreparedGizmoConfig, direction: GizmoDirection) -> f64 {

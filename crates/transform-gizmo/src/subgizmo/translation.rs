@@ -78,7 +78,7 @@ impl SubGizmoKind for Translation {
         } else {
             point_on_plane(
                 gizmo_local_normal(&subgizmo.config, subgizmo.direction),
-                plane_global_origin(&subgizmo.config, subgizmo.direction),
+                plane_global_origin(&subgizmo.config),
                 ray,
             )?
         };
