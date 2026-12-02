@@ -113,6 +113,9 @@ pub struct GizmoOptions {
     /// Makes every scale handle scale all three axes alike, keeping the
     /// target's proportions.
     pub uniform_scale: bool,
+    /// Draws each translate arrow on both sides of the origin, pointing
+    /// along the axis and against it, so either end can be grabbed.
+    pub two_sided_translate: bool,
     /// If `true`, all [`GizmoTarget`]s are transformed
     /// using a single gizmo. If `false`, each target
     /// has its own gizmo.
@@ -141,6 +144,7 @@ impl Default for GizmoOptions {
             snap_distance: DEFAULT_SNAP_DISTANCE,
             snap_scale: DEFAULT_SNAP_SCALE,
             uniform_scale: false,
+            two_sided_translate: false,
             group_targets: true,
             mode_override: None,
             hotkeys: None,
@@ -472,6 +476,7 @@ fn update_gizmos(
         snap_distance,
         snap_scale,
         uniform_scale: gizmo_options.uniform_scale,
+        two_sided_translate: gizmo_options.two_sided_translate,
         pixels_per_point: scale_factor,
     };
 

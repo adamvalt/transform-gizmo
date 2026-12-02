@@ -83,15 +83,46 @@ fn arrow_visibility(config: &PreparedGizmoConfig, direction: DVec3) -> f64 {
     (1.0 - (dot - *ARROW_FADE.start()) / (*ARROW_FADE.end() - *ARROW_FADE.start())).min(1.0)
 }
 
+/// The directions an axis arrow is drawn in: along the axis, and against it
+/// too for a translate arrow when [`GizmoConfig::two_sided_translate`] is set.
+///
+/// [`GizmoConfig::two_sided_translate`]: crate::GizmoConfig::two_sided_translate
+fn arrow_directions(
+    config: &PreparedGizmoConfig,
+    direction: DVec3,
+    mode: GizmoMode,
+) -> impl Iterator<Item = DVec3> {
+    let mirrored = (config.two_sided_translate && mode.is_translate()).then_some(-direction);
+    std::iter::once(direction).chain(mirrored)
+}
+
 pub(crate) fn pick_arrow(
     config: &PreparedGizmoConfig,
     ray: Ray,
     direction: GizmoDirection,
     mode: GizmoMode,
 ) -> PickResult {
-    let ray_length = 1e+14;
-
     let direction = gizmo_local_normal(config, direction);
+    let visibility = arrow_visibility(config, direction);
+
+    arrow_directions(config, direction, mode)
+        .map(|direction| pick_arrow_along(config, ray, direction, mode))
+        .min_by(|(_, a), (_, b)| a.total_cmp(b))
+        .map(|(result, dist)| PickResult {
+            picked: visibility > 0.0 && dist <= config.focus_distance as f64,
+            ..result
+        })
+        .expect("an arrow has at least one direction")
+}
+
+/// Picks the arrow drawn along `direction`, and how far the ray passes from it.
+fn pick_arrow_along(
+    config: &PreparedGizmoConfig,
+    ray: Ray,
+    direction: DVec3,
+    mode: GizmoMode,
+) -> (PickResult, f64) {
+    let ray_length = 1e+14;
 
     let mut arrow_params = arrow_params(config, direction, mode);
     arrow_params.start += config.translation;
@@ -109,15 +140,12 @@ pub(crate) fn pick_arrow(
         arrow_params.start + arrow_params.direction * arrow_params.length * subgizmo_t;
     let dist = (ray_point - subgizmo_point).length();
 
-    let visibility = arrow_visibility(config, direction);
-
-    let picked = visibility > 0.0 && dist <= config.focus_distance as f64;
-
-    PickResult {
+    let result = PickResult {
         subgizmo_point,
-        picked,
+        picked: false,
         t: ray_t,
-    }
+    };
+    (result, dist)
 }
 
 pub(crate) fn pick_plane(
@@ -197,6 +225,18 @@ pub(crate) fn draw_arrow(
 
     let direction = gizmo_local_normal(config, direction);
 
+    arrow_directions(config, direction, mode)
+        .map(|direction| draw_arrow_along(config, &shape_builder, color, direction, mode))
+        .fold(GizmoDrawData::default(), Add::add)
+}
+
+fn draw_arrow_along(
+    config: &PreparedGizmoConfig,
+    shape_builder: &ShapeBuilder,
+    color: Color32,
+    direction: DVec3,
+    mode: GizmoMode,
+) -> GizmoDrawData {
     let arrow_params = arrow_params(config, direction, mode);
 
     let tip_stroke_width = 2.4 * config.visuals.stroke_width;

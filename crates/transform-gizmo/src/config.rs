@@ -47,6 +47,9 @@ pub struct GizmoConfig {
     /// Makes every scale handle scale all three axes alike, keeping the
     /// target's proportions.
     pub uniform_scale: bool,
+    /// Draws each translate arrow on both sides of the origin, pointing
+    /// along the axis and against it, so either end can be grabbed.
+    pub two_sided_translate: bool,
     /// Visual settings for the gizmo, affecting appearance and visibility.
     pub visuals: GizmoVisuals,
     /// Ratio of window's physical size to logical size.
@@ -68,6 +71,7 @@ impl Default for GizmoConfig {
             snap_distance: DEFAULT_SNAP_DISTANCE,
             snap_scale: DEFAULT_SNAP_SCALE,
             uniform_scale: false,
+            two_sided_translate: false,
             visuals: GizmoVisuals::default(),
             pixels_per_point: 1.0,
         }
